@@ -4,6 +4,7 @@ import { displayUrl, liveUrl } from "@/content/projects";
 import type { Project } from "@/content/projects";
 
 import { Terminal } from "lucide-react";
+import { PROJECT_STAGE } from "@/components/ui/classes";
 
 interface ProjectVisualProps {
   project: Project;
@@ -21,7 +22,7 @@ export function ProjectVisual({ project, sizes, preload = false, className = "" 
   const url = liveUrl(project);
 
   return (
-    <div className={`project-stage relative overflow-hidden ${className}`}>
+    <div className={`${PROJECT_STAGE} relative overflow-hidden ${className}`}>
       <StatusBadge project={project} className="absolute top-3 right-3 z-10" />
       <div className="absolute inset-x-5 top-12 bottom-0 sm:inset-x-8 sm:top-14">
         <div className="h-full overflow-hidden rounded-t-xl border border-b-0 border-line bg-surface shadow-[0_18px_50px_-20px_rgb(0_0_0/0.45)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5">
@@ -74,7 +75,10 @@ export function StatusBadge({ project, className = "" }: StatusBadgeProps) {
     >
       {live ? (
         <>
-          <span className="live-dot h-2 w-2 rounded-full bg-live text-live" aria-hidden="true" />
+          <span
+            className="relative h-2 w-2 rounded-full bg-live text-live after:absolute after:inset-0 after:rounded-full after:bg-current motion-safe:after:animate-live"
+            aria-hidden="true"
+          />
           Live
         </>
       ) : (

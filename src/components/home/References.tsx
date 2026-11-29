@@ -5,6 +5,7 @@ import { ChevronDown, Quote } from "lucide-react";
 import { RichText } from "../ui/RichText";
 import { SectionHeading } from "../ui/SectionHeading";
 import { Tabs } from "../ui/Tabs";
+import { CHEVRON, PLAIN_SUMMARY } from "@/components/ui/classes";
 
 function LetterCard({ reference }: { reference: AcademicReference }) {
   return (
@@ -25,12 +26,12 @@ function LetterCard({ reference }: { reference: AcademicReference }) {
           <p className="text-sm text-muted">{reference.role}</p>
         </div>
       </div>
-      <details className="mt-5 border-t border-line pt-4">
-        <summary className="flex items-center gap-2 text-sm font-semibold text-accent">
+      <details className="group mt-5 border-t border-line pt-4">
+        <summary className={`${PLAIN_SUMMARY} flex items-center gap-2 text-sm font-semibold text-accent`}>
           Read full letter · {reference.date}
-          <ChevronDown className="chev h-4 w-4 transition-transform" />
+          <ChevronDown className={`${CHEVRON} h-4 w-4`} />
         </summary>
-        <div className="letter mt-4 max-w-[65ch] text-sm text-muted">
+        <div className="mt-4 max-w-[65ch] text-sm text-muted [&_p+p]:mt-[0.9em]">
           {reference.letter.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}

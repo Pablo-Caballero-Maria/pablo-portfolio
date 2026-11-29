@@ -1,7 +1,7 @@
 "use client";
 
 import type { DocSection } from "@/content/projects";
-import { useScrollSpy } from "@/hooks/use-scroll-spy";
+import { useScrollSpy } from "@/hooks/useScrollSpy";
 
 interface DocTocProps {
   sections: readonly Pick<DocSection, "id" | "title">[];

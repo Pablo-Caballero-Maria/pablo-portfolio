@@ -18,7 +18,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
     <article
       aria-labelledby={titleId}
       style={projectHueStyle(project)}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition duration-300 hover:-translate-y-1 hover:border-[color-mix(in_srgb,var(--project)_45%,var(--line))] hover:shadow-[0_24px_60px_-30px_rgb(0_0_0/0.35)]"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition duration-300 hover:-translate-y-1 hover:border-[color-mix(in_srgb,var(--project)_45%,var(--color-line))] hover:shadow-[0_24px_60px_-30px_rgb(0_0_0/0.35)]"
     >
       <ProjectVisual
         project={project}
@@ -40,7 +40,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           {project.highlights.map((highlight) => (
             <div key={highlight.label} className="flex flex-col-reverse bg-bg px-3 py-3">
               <dt className="mt-0.5 text-[11px] leading-snug text-muted">{highlight.label}</dt>
-              <dd className="num font-display text-xl font-bold text-project">{highlight.value}</dd>
+              <dd className="font-display text-xl font-bold text-project tabular-nums">{highlight.value}</dd>
             </div>
           ))}
         </dl>

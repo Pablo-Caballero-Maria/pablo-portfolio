@@ -4,6 +4,7 @@ import type { Language } from "@/content/types";
 import { ChevronDown } from "lucide-react";
 import { RichText } from "../ui/RichText";
 import { SectionHeading } from "../ui/SectionHeading";
+import { CHEVRON, EYEBROW, PLAIN_SUMMARY } from "@/components/ui/classes";
 
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 
@@ -75,15 +76,15 @@ export function Skills() {
         </div>
 
         <details className="group mt-8 rounded-xl border border-line bg-bg">
-          <summary className="flex items-center justify-between gap-4 p-6">
+          <summary className={`${PLAIN_SUMMARY} flex items-center justify-between gap-4 p-6`}>
             <span>
-              <span className="eyebrow block">Recognition</span>
+              <span className={`${EYEBROW} block`}>Recognition</span>
               <span className="mt-1 block font-display text-xl font-bold">
                 Scholarships, awards &amp; certificates{" "}
-                <span className="num text-muted">({awards.length})</span>
+                <span className="text-muted tabular-nums">({awards.length})</span>
               </span>
             </span>
-            <ChevronDown className="chev h-5 w-5 shrink-0 text-muted transition-transform" />
+            <ChevronDown className={`${CHEVRON} h-5 w-5 shrink-0 text-muted`} />
           </summary>
           <ul className="grid gap-x-8 gap-y-3 border-t border-line p-6 text-sm md:grid-cols-2">
             {awards.map((award) => (

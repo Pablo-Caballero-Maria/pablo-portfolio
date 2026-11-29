@@ -13,8 +13,15 @@ All notable changes to the portfolio are documented here. The format follows
   page's main thread, which only turns the globe, handles the pointer and draws what comes back; its skeleton stays
   until the first frame is drawn.
 - The project pages of sinophile (one practice mode with a practice screen, random exercises, no gamification, its
-  data Web Worker), piano and the simulator (their Web Workers) follow their repositories, with new sinophile
-  images.
+  data Web Worker, three sections in its navigation), piano and the simulator (their Web Workers) follow their
+  repositories, with new sinophile images.
+- **Tailwind only, no CSS of its own**: `globals.css` keeps nothing but Tailwind's configuration (the colour tokens of
+  both themes, now `--color-*` theme variables, fonts, the page width and the animations), and every former rule is
+  a utility class on its element: the page's defaults on `<html>` and `<body>`, the eyebrow, the hero's grid, the
+  entrances, a project's stage and the prose of its page in `src/components/ui/classes.ts`, the nav underline, the
+  timeline's filter, the details' chevrons, the photo reel and viewer, and the globe's paths, classed by its renderer
+  (with `data-kind` and `data-on`). Nothing looks different. The scroll-spy hook is `src/hooks/useScrollSpy.ts`.
+- Prettier sorts the Tailwind classes (`prettier-plugin-tailwindcss`), as in the other sites.
 
 ### Fixed
 

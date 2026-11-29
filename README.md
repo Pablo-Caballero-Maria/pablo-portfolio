@@ -17,7 +17,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![d3-geo](https://img.shields.io/badge/d3--geo-globe-F9A03C?logo=d3dotjs&logoColor=white)
 ![Comlink](https://img.shields.io/badge/Comlink-Web_Worker-4285F4)
-![Vitest](https://img.shields.io/badge/Vitest-177_tests-6E9F18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-183_tests-6E9F18?logo=vitest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-25_tests_e2e-2EAD33?logo=playwright&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-works_offline-5A0FC8?logo=pwa&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-Analytics_·_Speed_Insights-000000?logo=vercel)
@@ -112,7 +112,7 @@ src/
     projects/[slug]/    a documentation page per project (generateStaticParams), and its loading skeleton
     serwist/[path]/     the service worker, /serwist/sw.js (built by Serwist from src/sw/)
     ~offline/           what a page not saved yet shows without a connection
-    globals.css         Tailwind CSS v4, the colour tokens (light/dark) and the few custom rules
+    globals.css         Tailwind CSS v4's configuration only: colour tokens (light/dark), fonts, animations
     sitemap.ts robots.ts not-found.tsx icon.svg
   content/              ALL the copy, as typed data (no text lives in components)
     profile.ts          name, contact, headline figures, navigation
@@ -124,7 +124,7 @@ src/
     home/               one component per home section, plus its interactive parts
     projects/           project card, cover visual, documentation blocks, table of contents, pager
     ui/                 rich text, headings, tags, accessible tabs, skeletons, the GitHub mark (other icons:
-                        lucide-react)
+                        lucide-react) and the class combinations used in several places (classes.ts)
   hooks/                useScrollSpy
   lib/                  pure logic: rich-text parser, theme; the globe (maths, projection, its Web Worker and
                         client with Comlink, renderer, world map checked with zod),
@@ -149,15 +149,19 @@ A few decisions worth knowing:
   Turbopack keeps its configuration.
 - **Server components by default.** Every section renders on the server at build time; only the parts that react to
   the visitor are client components (theme toggle, menus, filters, tabs, the globe, the photo viewer, the copy
-  button). The experience filter, for instance, only sets `data-filter` on a server-rendered list and CSS dims the
-  rest.
+  button). The experience filter, for instance, only sets `data-filter` on a server-rendered list and a
+  `data-[filter=…]` utility dims the rest.
+- **Tailwind only, no CSS of its own.** `globals.css` holds nothing but Tailwind's configuration (the colour tokens
+  of both themes, fonts, the page width, animations, the `dark:` variant); every style is a utility class on its
+  element: the page's defaults on `<html>` and `<body>`, the combinations used in several places in
+  `src/components/ui/classes.ts`, and the globe's paths classed by its renderer.
 - **Content is data.** Copy lives in `src/content` as typed objects, with a tiny inline markup (`**bold**`, `*em*`,
   `` `code` ``, `[label](url)`) parsed by `src/lib/rich-text.ts`. Tests check it: every image exists with its
   declared size, every country is on the world map, links are HTTPS, and only deployed projects link to a live site.
 - **Theme without a flash.** Light by default, whatever the system prefers; the toggle switches to dark and
-  remembers it. Colours are CSS variables switched by `<html data-theme>`; an inline script in `<head>` applies a
-  stored choice before the first paint (not `next/script`, which defers inline code to Next's runtime); the theme
-  icons swap with CSS.
+  remembers it. Colours are Tailwind theme variables, replaced under `<html data-theme="dark">`; an inline script in
+  `<head>` applies a stored choice before the first paint (not `next/script`, which defers inline code to Next's
+  runtime); the theme icons swap with the `dark:` variant.
 - **Works offline.** A service worker built with [Serwist](https://serwist.pages.dev) precaches the build (scripts,
   styles, fonts, the world map) and downloads the home page and every project page when it installs, so the whole
   site opens without a connection after the first visit. Pages are network first, so a deploy shows up at once;

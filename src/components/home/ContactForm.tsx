@@ -27,8 +27,8 @@ interface ContactFormProps {
 
 // The section is drawn in the inverted colours (text in --bg on --ink), in both themes.
 const field =
-  "mt-1 w-full rounded-md border border-[color-mix(in_srgb,var(--bg)_30%,var(--ink))] bg-transparent px-3 py-2 font-normal text-bg focus:outline-2 focus:outline-offset-2 focus:outline-bg aria-invalid:border-[color-mix(in_srgb,var(--warm)_45%,var(--bg))]";
-const error = "mt-1 block font-normal text-[color-mix(in_srgb,var(--warm)_45%,var(--bg))]";
+  "mt-1 w-full rounded-md border border-[color-mix(in_srgb,var(--color-bg)_30%,var(--color-ink))] bg-transparent px-3 py-2 font-normal text-bg focus:outline-2 focus:outline-offset-2 focus:outline-bg aria-invalid:border-[color-mix(in_srgb,var(--color-warm)_45%,var(--color-bg))]";
+const error = "mt-1 block font-normal text-[color-mix(in_srgb,var(--color-warm)_45%,var(--color-bg))]";
 
 /**
  * "Write to me": react-hook-form keeps the fields and zod (src/lib/contact.ts) checks them; a valid
@@ -62,7 +62,7 @@ export function ContactForm({ to, send = openMailto }: ContactFormProps) {
       noValidate
       onSubmit={handleSubmit(submit)}
       aria-labelledby={`${id}-title`}
-      className="grid gap-4 rounded-xl bg-[color-mix(in_srgb,var(--bg)_8%,var(--ink))] p-5 sm:grid-cols-2 md:col-span-2"
+      className="grid gap-4 rounded-xl bg-[color-mix(in_srgb,var(--color-bg)_8%,var(--color-ink))] p-5 sm:grid-cols-2 md:col-span-2"
     >
       <h3 id={`${id}-title`} className="font-display text-xl font-bold sm:col-span-2">
         Write to me
@@ -112,7 +112,7 @@ export function ContactForm({ to, send = openMailto }: ContactFormProps) {
           <Send className="h-4 w-4" />
           Open in my e-mail app
         </button>
-        <p role="status" className="text-sm text-[color-mix(in_srgb,var(--bg)_75%,var(--ink))]">
+        <p role="status" className="text-sm text-[color-mix(in_srgb,var(--color-bg)_75%,var(--color-ink))]">
           <AnimatePresence mode="wait" initial={false}>
             <m.span key={String(opened)} {...rise} className="block">
               {opened

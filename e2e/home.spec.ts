@@ -49,7 +49,7 @@ test.describe("home page", () => {
   test("filters the experience timeline", async ({ page }) => {
     await page.goto("/#experience");
     await page.getByRole("button", { name: /volunteering/i }).click();
-    const timeline = page.locator("ol.timeline");
+    const timeline = page.locator("ol[data-filter]");
     await expect(timeline).toHaveAttribute("data-filter", "vol");
     await expect(timeline.locator('li[data-cat="tech"]').first()).toHaveCSS("opacity", "0.28");
     await expect(timeline.locator('li[data-cat="vol"]').first()).toHaveCSS("opacity", "1");
@@ -57,9 +57,9 @@ test.describe("home page", () => {
 
   test("draws the globe and turns it to a chosen country", async ({ page }) => {
     await page.goto("/#world");
-    const globe = page.locator("svg.globe[data-ready]");
+    const globe = page.locator("svg[data-ready]");
     await expect(globe).toBeVisible();
-    await expect(globe.locator("path.visited")).toHaveCount(11);
+    await expect(globe.locator("path:is([data-kind=work],[data-kind=trip])")).toHaveCount(11);
 
     await page.getByRole("button", { name: "Thailand", exact: true }).click();
     await expect(page.getByRole("button", { name: "Thailand", exact: true })).toHaveAttribute(
@@ -67,7 +67,7 @@ test.describe("home page", () => {
       "true",
     );
     await expect(page.locator("#world [aria-live=polite]")).toContainText("Sakon Nakhon");
-    await expect(globe.locator("path.visited.on")).toHaveCount(1);
+    await expect(globe.locator("path[data-on]")).toHaveCount(1);
   });
 
   test("browses the photos in the viewer", async ({ page }) => {

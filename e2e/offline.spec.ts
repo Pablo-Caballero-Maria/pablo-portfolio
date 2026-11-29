@@ -31,9 +31,12 @@ test("opens unvisited pages offline", async ({ page, context }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Milan CDR analytics");
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const globe = page.locator("svg.globe[data-ready]");
+  const globe = page.locator("svg[data-ready]");
   await globe.scrollIntoViewIfNeeded();
-  await expect(globe.locator("path.visited").first()).toHaveAttribute("d", /^M/);
+  await expect(globe.locator("path:is([data-kind=work],[data-kind=trip])").first()).toHaveAttribute(
+    "d",
+    /^M/,
+  );
 
   await context.setOffline(false);
 });

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import type { NavItem } from "@/content/types";
-import { useScrollSpy } from "@/hooks/use-scroll-spy";
+import { useScrollSpy } from "@/hooks/useScrollSpy";
 
 interface PrimaryNavProps {
   items: readonly NavItem[];
@@ -25,7 +25,10 @@ export function PrimaryNav({ items }: PrimaryNavProps) {
         <Link
           key={item.id}
           href={`/#${item.id}`}
-          className="navlink relative hover:text-ink"
+          className={
+            // An underline grows under the link of the section in view (aria-current="true").
+            "relative after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:scale-x-0 after:bg-accent after:transition-transform after:duration-250 hover:text-ink aria-[current=true]:text-ink aria-[current=true]:after:scale-x-100"
+          }
           aria-current={active === item.id ? "true" : undefined}
         >
           {item.label}

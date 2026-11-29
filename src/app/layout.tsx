@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // The theme script sets data-theme before React hydrates, hence suppressHydrationWarning.
     <html
       lang="en"
-      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+      className={`${display.variable} ${sans.variable} ${mono.variable} scroll-pt-20 scroll-smooth motion-reduce:scroll-auto dark:scheme-dark`}
       suppressHydrationWarning
     >
       <head>
@@ -57,7 +57,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             next/script's beforeInteractive queues inline code for Next's runtime to run later. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen bg-bg text-ink antialiased">
+      <body
+        className={
+          "min-h-screen bg-bg font-sans text-[16px]/[1.6] text-ink antialiased transition-[background-color,color] duration-300 " +
+          // Page-wide defaults, which any element's own classes override (:where adds no specificity):
+          // balanced headings and an accent focus ring (rounded unless the element has its own corners).
+          "[&_:where(:focus-visible)]:outline-2 [&_:where(:focus-visible)]:outline-offset-3 [&_:where(h1,h2,h3)]:text-balance " +
+          "[&_:where(:focus-visible)]:outline-accent [&_:where(:focus-visible:not([class*=rounded]))]:rounded-[4px] " +
+          "motion-reduce:transition-none motion-reduce:**:transition-none!"
+        }
+      >
         <a
           href="#main"
           className="sr-only z-50 rounded-md bg-ink px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

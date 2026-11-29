@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { DocBlock, DocSection } from "@/content/projects";
 
 import { RichText } from "../ui/RichText";
+import { PROSE_DOC } from "@/components/ui/classes";
 
 function Block({ block }: { block: DocBlock }) {
   switch (block.kind) {
@@ -34,7 +35,7 @@ function Block({ block }: { block: DocBlock }) {
           {block.items.map((item, index) => (
             <li key={index} className="grid grid-cols-[2rem_1fr] gap-3">
               <span
-                className="num grid h-7 w-7 place-items-center rounded-full border border-project font-mono text-xs font-medium text-project"
+                className="grid h-7 w-7 place-items-center rounded-full border border-project font-mono text-xs font-medium text-project tabular-nums"
                 aria-hidden="true"
               >
                 {index + 1}
@@ -108,7 +109,7 @@ function Block({ block }: { block: DocBlock }) {
                           {cell}
                         </th>
                       ) : (
-                        <td key={index} className="num px-4 py-2.5">
+                        <td key={index} className="px-4 py-2.5 tabular-nums">
                           {cell}
                         </td>
                       ),
@@ -124,7 +125,7 @@ function Block({ block }: { block: DocBlock }) {
 
     case "callout":
       return (
-        <aside className="my-6 rounded-xl border border-line border-l-4 border-l-project bg-surface p-5">
+        <aside className="my-6 rounded-xl border border-l-4 border-line border-l-project bg-surface p-5">
           <p className="font-display font-bold">{block.title}</p>
           <p className="mt-1.5 text-muted">
             <RichText text={block.text} linkClassName="" />
@@ -141,7 +142,7 @@ export function DocSectionView({ section }: { section: DocSection }) {
       <h2 id={`${section.id}-title`} className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
         {section.title}
       </h2>
-      <div className="prose-doc mt-5 space-y-4 text-[17px] leading-relaxed">
+      <div className={`${PROSE_DOC} mt-5 space-y-4 text-[17px] leading-relaxed`}>
         {section.blocks.map((block, index) => (
           <Block key={`${block.kind}-${index}`} block={block} />
         ))}

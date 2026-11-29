@@ -48,14 +48,15 @@ describe("GlobeRenderer", () => {
 
   it("draws a path per country, classed by visit, once the first frame arrives", async () => {
     const { svg, onReady, answer } = setup();
-    expect(svg.querySelectorAll("path.visited")).toHaveLength(2);
-    expect(svg.querySelectorAll("path.visited.trip")).toHaveLength(1);
-    expect(svg.querySelectorAll("path.land")).toHaveLength(1);
+    expect(svg.querySelectorAll("path[data-kind=work], path[data-kind=trip]")).toHaveLength(2);
+    expect(svg.querySelectorAll("path[data-kind=trip]")).toHaveLength(1);
+    expect(svg.querySelector("path[data-kind=trip]")).toHaveClass("fill-warm");
+    expect(svg.querySelectorAll("path[data-kind=land]")).toHaveLength(1);
     expect(onReady).not.toHaveBeenCalled();
     answer();
     await flush();
     expect(onReady).toHaveBeenCalledOnce();
-    expect(svg.querySelector("path.visited")!.getAttribute("d")).toBe("M-20 724");
+    expect(svg.querySelector("path[data-kind=work]")!.getAttribute("d")).toBe("M-20 724");
   });
 
   it("asks for one frame at a time, and only for the latest rotation meanwhile", async () => {
@@ -71,15 +72,15 @@ describe("GlobeRenderer", () => {
     expect(asked[1]!.rotation).toEqual([-2, -37, 0]);
     answer(1);
     await flush();
-    expect(svg.querySelector("path.visited")!.getAttribute("d")).toBe("M-2 724");
+    expect(svg.querySelector("path[data-kind=work]")!.getAttribute("d")).toBe("M-2 724");
   });
 
   it("marks one visited country, focuses only visited ones and stops when destroyed", async () => {
     const { svg, renderer, projection, asked, answer } = setup();
     renderer.mark("724");
-    expect(svg.querySelectorAll("path.on")).toHaveLength(1);
+    expect(svg.querySelectorAll("path[data-on]")).toHaveLength(1);
     renderer.mark(null);
-    expect(svg.querySelectorAll("path.on")).toHaveLength(0);
+    expect(svg.querySelectorAll("path[data-on]")).toHaveLength(0);
     await renderer.focus("380");
     expect(projection.focus).not.toHaveBeenCalled();
     renderer.destroy();

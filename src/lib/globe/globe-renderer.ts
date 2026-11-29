@@ -13,6 +13,9 @@
  *
  * Interaction: it spins on its own (unless the visitor prefers reduced motion), stops while a
  * country is hovered, follows the pointer when dragged, and turns to a country on `focus()`.
+ *
+ * Styling: Tailwind classes on each element (CLASSES below); every country path also says what it
+ * is in `data-kind` ("land", "work" or "trip"), and the marked one carries `data-on`.
  */
 import { type Rotation, dragRotation, easeInOutCubic, interpolateRotation, spin } from "./math";
 import { GLOBE_SIZE, INITIAL_ROTATION, RADIUS, type GlobeFrame } from "./projector";
@@ -20,6 +23,16 @@ import { GLOBE_SIZE, INITIAL_ROTATION, RADIUS, type GlobeFrame } from "./project
 export { GLOBE_SIZE } from "./projector";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+
+/** The theme's colours on the globe: sea, grid, the world, the visited countries and the marked one. */
+const CLASSES = {
+  ocean: "fill-raised stroke-line",
+  graticule: "fill-none stroke-line stroke-[0.6]",
+  land: "fill-surface stroke-line stroke-[0.5]",
+  visited: "cursor-pointer stroke-surface stroke-[0.6] transition-[fill] duration-200 data-on:fill-ink",
+  work: "fill-accent",
+  trip: "fill-warm",
+} as const;
 const FOCUS_DURATION_MS = 900;
 /** Pointer travel (SVG units) below which a press counts as a click, not a drag. */
 const CLICK_SLOP = 3;
@@ -87,15 +100,18 @@ export class GlobeRenderer {
     const kinds = new Map(countries.map((country) => [country.id, country.kind]));
 
     svg.replaceChildren();
-    svg.append(this.create("circle", { class: "ocean", cx: GLOBE_SIZE / 2, cy: GLOBE_SIZE / 2, r: RADIUS }));
-    this.graticule = this.create("path", { class: "grat" });
+    svg.append(
+      this.create("circle", { class: CLASSES.ocean, cx: GLOBE_SIZE / 2, cy: GLOBE_SIZE / 2, r: RADIUS }),
+    );
+    this.graticule = this.create("path", { class: CLASSES.graticule });
     svg.append(this.graticule);
 
     const land = this.create("g", {});
     for (const id of ids) {
       const kind = kinds.get(id);
       const element = this.create("path", {
-        class: kind ? `visited${kind === "trip" ? " trip" : ""}` : "land",
+        class: kind ? `${CLASSES.visited} ${CLASSES[kind]}` : CLASSES.land,
+        "data-kind": kind ?? "land",
       });
       this.paths.push(element);
       if (kind) {
@@ -114,7 +130,7 @@ export class GlobeRenderer {
 
   /** Highlights one visited country (or none). */
   mark(id: string | null): void {
-    for (const [countryId, element] of this.visited) element.classList.toggle("on", countryId === id);
+    for (const [countryId, element] of this.visited) element.toggleAttribute("data-on", countryId === id);
   }
 
   /** Turns the globe so the country faces the viewer. */

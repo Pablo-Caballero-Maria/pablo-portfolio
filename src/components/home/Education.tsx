@@ -32,7 +32,7 @@ function CourseCard({ item }: { item: EducationItem }) {
       {item.score?.display === "bar" && (
         <div className="mt-4 flex items-center gap-3">
           <ScoreBar value={item.score.value} max={item.score.max} label={`${item.title} grade`} />
-          <span className="num font-mono text-sm font-medium">
+          <span className="font-mono text-sm font-medium tabular-nums">
             {item.score.value}/{item.score.max}
           </span>
         </div>
@@ -59,7 +59,7 @@ function WideCard({ item }: { item: EducationItem }) {
         )}
         {item.score?.display === "number" && (
           <div className="text-right">
-            <div className="num font-display text-3xl font-bold">
+            <div className="font-display text-3xl font-bold tabular-nums">
               {item.score.value}
               <span className="text-base text-muted">/{item.score.max}</span>
             </div>
@@ -95,7 +95,7 @@ export function Education() {
           <div className="mt-6">
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-medium">Grade point average</span>
-              <span className="num font-display text-2xl font-bold">
+              <span className="font-display text-2xl font-bold tabular-nums">
                 {degree.gpa.value}
                 <span className="text-sm text-muted"> / {degree.gpa.max}</span>
               </span>

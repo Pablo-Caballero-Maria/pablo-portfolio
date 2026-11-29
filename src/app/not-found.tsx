@@ -1,12 +1,13 @@
 import Link from "next/link";
 
 import { ArrowLeft } from "lucide-react";
+import { EYEBROW, HERO_GRID } from "@/components/ui/classes";
 
 export default function NotFound() {
   return (
-    <section className="hero-grid border-b border-line">
+    <section className={`${HERO_GRID} border-b border-line`}>
       <div className="mx-auto max-w-page px-4 py-28 sm:px-6">
-        <p className="eyebrow">404</p>
+        <p className={EYEBROW}>404</p>
         <h1 className="mt-2 font-display text-5xl font-extrabold tracking-tight">
           This page doesn&apos;t exist
         </h1>

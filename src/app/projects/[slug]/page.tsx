@@ -11,6 +11,7 @@ import { ProjectVisual } from "@/components/projects/ProjectVisual";
 import { ArrowLeft } from "lucide-react";
 import { TagList } from "@/components/ui/TagList";
 import { displayUrl, getAdjacentProjects, getProject, projects } from "@/content/projects";
+import { REVEAL, REVEAL_NEXT } from "@/components/ui/classes";
 
 /** One page per project, all prerendered; any other slug is a 404. */
 export const dynamicParams = false;
@@ -56,7 +57,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
             All projects
           </Link>
           <div className="mt-8 grid items-end gap-10 lg:grid-cols-[1fr_1.05fr]">
-            <div className="reveal pb-2 lg:pb-14">
+            <div className={`${REVEAL} pb-2 lg:pb-14`}>
               <p className="font-mono text-xs tracking-[.12em] text-project uppercase">
                 {project.kind} · {project.year}
               </p>
@@ -90,7 +91,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
               project={project}
               preload
               sizes="(min-width: 1024px) 38rem, 100vw"
-              className="reveal reveal-2 aspect-[16/11] rounded-t-2xl border border-b-0 border-line"
+              className={`${REVEAL_NEXT} aspect-[16/11] rounded-t-2xl border border-b-0 border-line`}
             />
           </div>
         </div>
@@ -101,7 +102,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
           {project.highlights.map((highlight) => (
             <div key={highlight.label} className="flex flex-col-reverse bg-surface px-4 py-6 sm:px-6">
               <dt className="mt-1 text-sm text-muted">{highlight.label}</dt>
-              <dd className="num font-display text-4xl font-bold text-project">{highlight.value}</dd>
+              <dd className="font-display text-4xl font-bold text-project tabular-nums">{highlight.value}</dd>
             </div>
           ))}
         </dl>

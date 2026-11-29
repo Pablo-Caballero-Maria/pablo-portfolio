@@ -36,14 +36,18 @@ export function ExperienceFilter<Id extends string>({
               onClick={() => setActive(filter.id)}
               className="rounded-full border border-line px-4 py-1.5 text-sm aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg"
             >
-              {filter.label} <span className="num opacity-70">{counts[filter.id]}</span>
+              {filter.label} <span className="tabular-nums opacity-70">{counts[filter.id]}</span>
             </button>
           ))}
         </div>
       </div>
       <ol
         data-filter={active}
-        className="timeline relative mt-10 space-y-4 before:absolute before:top-2 before:bottom-2 before:left-[7px] before:w-px before:bg-line md:before:left-[11.5rem]"
+        className={
+          "relative mt-10 space-y-4 before:absolute before:top-2 before:bottom-2 before:left-[7px] before:w-px before:bg-line md:before:left-[11.5rem] " +
+          // The filter dims the entries of the other categories.
+          "*:transition-[opacity,transform] *:duration-300 data-[filter=tech]:[&>li:not([data-cat=tech])]:opacity-28 data-[filter=vol]:[&>li:not([data-cat=vol])]:opacity-28"
+        }
       >
         {children}
       </ol>

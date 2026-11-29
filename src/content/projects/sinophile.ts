@@ -47,7 +47,7 @@ export const sinophile: Project = {
       blocks: [
         {
           kind: "paragraph",
-          text: "I study Mandarin, and after every class I want to practise exactly the words we saw, not a generic course. sinophile is the app I built for that: each lesson is a folder of data, and the site turns it into practice. There is a single practice mode, endless and without lives, and a practice screen that decides what goes into it. There are no points, streaks or achievements: just the exercises, and statistics of what I've practised.",
+          text: "I study Mandarin, and after every class I want to practise exactly the words we saw, not a generic course. sinophile is the app I built for that: each lesson is a folder of data, and the site turns it into practice. There is a single practice mode, endless and without lives, started from the home page, and a practice screen that decides what goes into it; the app has three sections (home, dictionary and progress), with the settings behind a cog in the top bar. There are no points, streaks or achievements: just the exercises, and statistics of what I've practised.",
         },
         {
           kind: "figure",
@@ -144,7 +144,7 @@ export const sinophile: Project = {
         {
           kind: "list",
           items: [
-            "**256 tests** with Vitest (the data files; the 53 kinds of exercise built from the real lessons, the choices, that the randomness weighs nothing, wrong options and answer checking; the Web Worker, also through Comlink over a `MessageChannel`; the API and Better Auth's flows against an in-memory MongoDB; the stores, the security headers, the service worker's routing; and components with Testing Library, the practice screen and a whole session included) and **24 Playwright end-to-end tests** that drive the built site in Chromium: guest practice, every lesson in `data/`, the practice screen and a session, writing from memory, the dictionary, signing up, in and out against the real API and MongoDB, practising offline, the theme and the security headers; any Content Security Policy violation fails them.",
+            "**265 tests** with Vitest (the data files; the 53 kinds of exercise built from the real lessons, the choices, that the randomness weighs nothing, wrong options and answer checking; the Web Worker, also through Comlink over a `MessageChannel`; the API and Better Auth's flows against an in-memory MongoDB; the stores, the security headers, the service worker's routing; and components with Testing Library, the navigation, the practice screen and a whole session included) and **25 Playwright end-to-end tests** that drive the built site in Chromium: guest practice, every lesson in `data/`, the practice screen and a session, writing from memory, the dictionary, signing up, in and out against the real API and MongoDB, practising offline, the theme and the security headers; any Content Security Policy violation fails them.",
             "`npm run validate` checks every lesson folder. GitHub Actions validates the data, runs ESLint, Prettier, type checking, the tests with coverage, the build and the end-to-end tests on every push, alongside CodeQL and Dependabot. Vercel Web Analytics and Speed Insights measure visits and Core Web Vitals, without cookies.",
             "Open data: CC-CEDICT (CC BY-SA 4.0), Make Me a Hanzi stroke data, Hanzi Writer, pinyin-pro, and sentences from Tatoeba (CC BY 2.0 FR), Wiktionary (CC BY-SA 4.0), Mnemosyne and OpenSubtitles through OPUS, each card linking to its source.",
           ],

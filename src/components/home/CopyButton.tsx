@@ -1,13 +1,12 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface CopyButtonProps {
   text: string;
   /** What is copied, read after "Copy" by screen readers ("email address"). */
   what: string;
   className?: string;
-  style?: CSSProperties;
 }
 
 type Status = "idle" | "copied" | "failed";
@@ -19,7 +18,7 @@ const MESSAGES: Record<Status, string> = { idle: "Copy", copied: "Copied", faile
  * Copies `text` to the clipboard and confirms it (visibly and to screen readers). Where the
  * Clipboard API is missing or refused it says so; the text itself stays selectable.
  */
-export function CopyButton({ text, what, className = "", style }: CopyButtonProps) {
+export function CopyButton({ text, what, className = "" }: CopyButtonProps) {
   const [status, setStatus] = useState<Status>("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -39,7 +38,7 @@ export function CopyButton({ text, what, className = "", style }: CopyButtonProp
 
   return (
     <>
-      <button type="button" onClick={copy} className={className} style={style}>
+      <button type="button" onClick={copy} className={className}>
         {MESSAGES[status]}
         {status === "idle" && (
           <>

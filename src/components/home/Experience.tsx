@@ -8,6 +8,7 @@ import { RichText } from "../ui/RichText";
 import { SectionHeading } from "../ui/SectionHeading";
 import { TagList } from "../ui/TagList";
 import { ExperienceFilter } from "./ExperienceFilter";
+import { EYEBROW } from "@/components/ui/classes";
 
 function TimelineEntry({ item }: { item: ExperienceItem }) {
   const tech = item.category === "tech";
@@ -96,7 +97,7 @@ function PublicationCard() {
   return (
     <article className="mt-14 grid gap-6 rounded-xl border border-line bg-bg p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
       <div>
-        <p className="eyebrow">{publication.kicker}</p>
+        <p className={EYEBROW}>{publication.kicker}</p>
         <h3 className="mt-2 max-w-[48ch] font-display text-2xl leading-tight font-bold">
           {publication.title}
         </h3>
@@ -112,7 +113,7 @@ function PublicationCard() {
       <div className="flex flex-row gap-3 md:flex-col">
         {publication.metrics.map((metric) => (
           <div key={metric.label} className="rounded-lg border border-line bg-surface px-4 py-3 text-center">
-            <div className="num font-display text-2xl font-bold">{metric.value}</div>
+            <div className="font-display text-2xl font-bold tabular-nums">{metric.value}</div>
             <div className="font-mono text-[11px] text-muted">{metric.label}</div>
           </div>
         ))}

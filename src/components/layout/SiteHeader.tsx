@@ -9,13 +9,7 @@ import { ThemeToggle } from "./ThemeToggle";
 /** The sticky header on every page: logo, section links, theme toggle and the CV. */
 export function SiteHeader() {
   return (
-    <header
-      className="sticky z-40 border-b border-line backdrop-blur"
-      style={{
-        top: "env(safe-area-inset-top, 0px)",
-        background: "color-mix(in srgb, var(--bg) 88%, transparent)",
-      }}
-    >
+    <header className="sticky top-[env(safe-area-inset-top,0px)] z-40 border-b border-line bg-[color-mix(in_srgb,var(--color-bg)_88%,transparent)] backdrop-blur">
       <nav
         className="mx-auto flex max-w-page items-center justify-between gap-4 px-4 py-3 sm:px-6"
         aria-label="Main"

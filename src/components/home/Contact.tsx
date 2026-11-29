@@ -4,24 +4,21 @@ import { Download } from "lucide-react";
 import { ContactForm } from "./ContactForm";
 import { CopyButton } from "./CopyButton";
 
-const row = { background: "color-mix(in srgb, var(--bg) 8%, var(--ink))" };
-const soft = { color: "color-mix(in srgb, var(--bg) 75%, var(--ink))" };
+/** A row of the contact list, a shade lighter than the section (which is ink on bg, reversed). */
+const row = "rounded-lg bg-[color-mix(in_srgb,var(--color-bg)_8%,var(--color-ink))] px-4 py-3";
 
 export function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-title" className="border-t border-line bg-ink text-bg">
       <div className="mx-auto grid max-w-page gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-20">
         <div>
-          <p
-            className="font-mono text-xs tracking-[.12em] uppercase"
-            style={{ color: "color-mix(in srgb, var(--bg) 65%, var(--accent))" }}
-          >
+          <p className="font-mono text-xs tracking-[.12em] text-[color-mix(in_srgb,var(--color-bg)_65%,var(--color-accent))] uppercase">
             Contact
           </p>
           <h2 id="contact-title" className="mt-2 font-display text-4xl font-bold tracking-tight">
             Let&apos;s work on something that matters.
           </h2>
-          <p className="mt-4 max-w-[45ch]" style={soft}>
+          <p className="mt-4 max-w-[45ch] text-[color-mix(in_srgb,var(--color-bg)_75%,var(--color-ink))]">
             Open to master&apos;s programs, research positions and data-science roles in health and
             biomedicine.
           </p>
@@ -35,7 +32,7 @@ export function Contact() {
           </a>
         </div>
         <ul className="grid gap-3 self-center">
-          <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg px-4 py-3" style={row}>
+          <li className={`flex flex-wrap items-center justify-between gap-3 ${row}`}>
             <div className="min-w-0">
               <p className="font-mono text-[11px] tracking-wider uppercase opacity-70">Email</p>
               <a
@@ -48,11 +45,10 @@ export function Contact() {
             <CopyButton
               text={profile.email}
               what="email address"
-              className="rounded-md border px-3 py-1.5 text-xs font-semibold"
-              style={{ borderColor: "color-mix(in srgb, var(--bg) 30%, var(--ink))" }}
+              className="rounded-md border border-[color-mix(in_srgb,var(--color-bg)_30%,var(--color-ink))] px-3 py-1.5 text-xs font-semibold"
             />
           </li>
-          <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg px-4 py-3" style={row}>
+          <li className={`flex flex-wrap items-center justify-between gap-3 ${row}`}>
             <div className="min-w-0">
               <p className="font-mono text-[11px] tracking-wider uppercase opacity-70">Location</p>
               <p className="font-medium">{profile.location}</p>
@@ -63,8 +59,7 @@ export function Contact() {
               href={profile.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between rounded-lg px-4 py-3 font-semibold hover:opacity-90"
-              style={row}
+              className={`flex items-center justify-between font-semibold hover:opacity-90 ${row}`}
             >
               <span>{profile.github.replace("https://", "")}</span>
               <span aria-hidden="true">↗</span>

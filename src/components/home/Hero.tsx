@@ -4,6 +4,7 @@ import { profile, stats } from "@/content/profile";
 
 import { ArrowRight, Download } from "lucide-react";
 import { GitHubIcon } from "../ui/GitHubIcon";
+import { EYEBROW, HERO_GRID, REVEAL, REVEAL_NEXT } from "@/components/ui/classes";
 
 const secondaryButton =
   "inline-flex items-center gap-2 rounded-md border border-line bg-surface px-5 py-3 font-semibold hover:border-accent";
@@ -11,10 +12,10 @@ const secondaryButton =
 /** Name, pitch and calls to action, the graduation photo, and the band of headline figures. */
 export function Hero() {
   return (
-    <section id="hero" aria-labelledby="hero-title" className="hero-grid border-b border-line">
+    <section id="hero" aria-labelledby="hero-title" className={`${HERO_GRID} border-b border-line`}>
       <div className="mx-auto grid max-w-page items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.15fr_1fr] md:py-20">
-        <div className="reveal">
-          <p className="eyebrow mb-4">{profile.role}</p>
+        <div className={REVEAL}>
+          <p className={`${EYEBROW} mb-4`}>{profile.role}</p>
           <h1
             id="hero-title"
             className="font-display text-5xl leading-[0.95] font-extrabold tracking-tight sm:text-6xl lg:text-7xl"
@@ -55,7 +56,7 @@ export function Hero() {
             </span>
           </p>
         </div>
-        <figure className="reveal reveal-2 relative">
+        <figure className={`${REVEAL_NEXT} relative`}>
           <div className="relative overflow-hidden rounded-xl border border-line bg-raised">
             <Image
               src={profile.portrait.src}
@@ -66,7 +67,10 @@ export function Hero() {
               sizes="(min-width: 768px) 30rem, 100vw"
               className="aspect-[3/2] w-full object-cover"
             />
-            <div className="scan" aria-hidden="true" />
+            <div
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_0_46%,color-mix(in_srgb,var(--color-accent)_35%,transparent)_50%,transparent_54%_100%)] bg-size-[100%_220%] mix-blend-screen motion-safe:animate-scan"
+              aria-hidden="true"
+            />
           </div>
           <figcaption className="mt-3 flex items-center justify-between gap-3 font-mono text-xs text-muted">
             <span>{profile.portraitCaption}</span>
@@ -83,7 +87,7 @@ export function Hero() {
               className={`bg-surface px-4 py-5 sm:px-6 ${index === stats.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}
             >
               <dt className="font-mono text-[11px] tracking-wider text-muted uppercase">{stat.label}</dt>
-              <dd className="num mt-1 font-display text-3xl font-bold">
+              <dd className="mt-1 font-display text-3xl font-bold tabular-nums">
                 {stat.value}
                 {stat.unit && <span className="text-base text-muted">{stat.unit}</span>}
               </dd>

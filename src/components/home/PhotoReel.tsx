@@ -7,6 +7,7 @@ import type { Photo } from "@/content/types";
 import { formatPosition, wrapIndex } from "@/lib/cycle";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { EYEBROW } from "@/components/ui/classes";
 
 interface PhotoReelProps {
   photos: readonly Photo[];
@@ -45,7 +46,7 @@ export function PhotoReel({ photos }: PhotoReelProps) {
     <>
       <div className="mt-16 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Photo reel</p>
+          <p className={EYEBROW}>Photo reel</p>
           <h3 className="mt-2 font-display text-2xl font-bold">Moments along the way</h3>
         </div>
         <div className="flex gap-2">
@@ -68,9 +69,12 @@ export function PhotoReel({ photos }: PhotoReelProps) {
         </div>
       </div>
 
-      <div ref={reel} className="reel mt-6 flex gap-4 overflow-x-auto pb-4">
+      <div
+        ref={reel}
+        className="mt-6 flex snap-x snap-mandatory [scrollbar-width:thin] gap-4 overflow-x-auto pb-4"
+      >
         {photos.map((item, index) => (
-          <figure key={item.src} className="w-[78vw] max-w-[18rem] shrink-0 sm:w-72">
+          <figure key={item.src} className="w-[78vw] max-w-[18rem] shrink-0 snap-start sm:w-72">
             <button
               type="button"
               className="group block w-full overflow-hidden rounded-lg border border-line bg-raised"
@@ -101,7 +105,7 @@ export function PhotoReel({ photos }: PhotoReelProps) {
 
       <dialog
         ref={dialog}
-        className="lightbox"
+        className="m-0 size-full max-h-screen max-w-screen border-0 bg-transparent p-0 backdrop:bg-[rgb(5_12_16/0.88)]"
         aria-label="Photo viewer"
         onClick={(event) => {
           // A click on the backdrop (outside the photo and the buttons) closes the viewer.

@@ -48,7 +48,7 @@ describe("ProjectCard", () => {
   });
 
   it("takes the project's own hue", () => {
-    expect(card("piano").style.getPropertyValue("--project")).toBe("var(--hue-piano)");
+    expect(card("piano").style.getPropertyValue("--project")).toBe("var(--color-hue-piano)");
   });
 });
 

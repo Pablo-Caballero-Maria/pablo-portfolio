@@ -110,7 +110,7 @@ export function Globe({ countries, activeId, onSelect, ref }: GlobeProps) {
       <svg
         ref={svgRef}
         viewBox="0 0 500 500"
-        className="globe block h-auto w-full"
+        className="block h-auto w-full cursor-grab touch-none active:cursor-grabbing"
         role="img"
         aria-label={`Rotating globe highlighting the ${countries.length} countries Pablo has studied, worked or travelled in`}
         data-ready={ready || undefined}
