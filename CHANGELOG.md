@@ -6,6 +6,21 @@ All notable changes to the portfolio are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The globe is projected in a Web Worker** (`src/lib/globe/globe.worker.ts`, called through Comlink): the world
+  map's download and check and the ~180 country paths of every rotation (about 6.5 ms per frame) are computed off the
+  page's main thread, which only turns the globe, handles the pointer and draws what comes back; its skeleton stays
+  until the first frame is drawn.
+- The project pages of sinophile (one practice mode with a practice screen, random exercises, no gamification, its
+  data Web Worker), piano and the simulator (their Web Workers) follow their repositories, with new sinophile
+  images.
+
+### Fixed
+
+- The service worker serves Web Worker scripts with the URL they were asked for: Turbopack's worker bootstrap reads
+  its configuration from the URL's `#params=…`, which a cached copy lost.
+
 ## [2.5.0] - 2026-11-26
 
 ### Added

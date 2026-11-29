@@ -15,7 +15,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/app/**/{robots,sitemap}.ts"],
+      // The globe worker's entry only runs in a browser (e2e/home.spec.ts, e2e/offline.spec.ts).
+      exclude: ["src/app/**/{robots,sitemap}.ts", "src/lib/globe/globe.worker.ts"],
       reporter: ["text-summary", "json-summary", "lcov", "html"],
     },
   },

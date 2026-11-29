@@ -16,7 +16,8 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![d3-geo](https://img.shields.io/badge/d3--geo-globe-F9A03C?logo=d3dotjs&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-166_tests-6E9F18?logo=vitest&logoColor=white)
+![Comlink](https://img.shields.io/badge/Comlink-Web_Worker-4285F4)
+![Vitest](https://img.shields.io/badge/Vitest-177_tests-6E9F18?logo=vitest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-25_tests_e2e-2EAD33?logo=playwright&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-works_offline-5A0FC8?logo=pwa&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-Analytics_·_Speed_Insights-000000?logo=vercel)
@@ -125,19 +126,27 @@ src/
     ui/                 rich text, headings, tags, accessible tabs, skeletons, the GitHub mark (other icons:
                         lucide-react)
   hooks/                useScrollSpy
-  lib/                  pure logic: rich-text parser, theme, globe maths, renderer and world map (zod),
+  lib/                  pure logic: rich-text parser, theme; the globe (maths, projection, its Web Worker and
+                        client with Comlink, renderer, world map checked with zod),
                         the contact form's rules, the security headers, zod without eval, animations, helpers
   stores/               zustand stores (the theme)
   sw/                   the service worker (worker.ts): what it caches, and how
-tests/                  Vitest: lib/, content/ (data integrity), components/, stores/ and sw/
+tests/                  Vitest: lib/ (the globe's worker through Comlink too), content/ (data integrity),
+                        components/, stores/ and sw/
 e2e/                    Playwright: the home page, the theme, the contact form, every project page, opening
-                        offline and the security headers
+                        offline (the globe too) and the security headers
 public/                 photos, project images, the world map (TopoJSON) and the CV
 docs/img/               screenshots for this README
 ```
 
 A few decisions worth knowing:
 
+- **The globe's projection runs in a Web Worker.** Projecting ~180 country paths for every rotation took about
+  6.5 ms of each frame on the main thread; now a worker ([`src/lib/globe/`](src/lib/globe), called through
+  [Comlink](https://github.com/GoogleChromeLabs/comlink)) downloads the world map, checks it with zod and projects it,
+  and the page only turns the globe, handles the pointer and sets the paths it gets back (one frame at a time, the
+  latest rotation winning). The service worker serves the worker's script with the URL it was asked for, where
+  Turbopack keeps its configuration.
 - **Server components by default.** Every section renders on the server at build time; only the parts that react to
   the visitor are client components (theme toggle, menus, filters, tabs, the globe, the photo viewer, the copy
   button). The experience filter, for instance, only sets `data-filter` on a server-rendered list and CSS dims the

@@ -1,37 +1,34 @@
 /**
- * Draws the interactive globe into an <svg>: an orthographic projection (d3-geo) of the world's
- * countries, with the visited ones highlighted.
+ * Draws the interactive globe into an <svg>: an orthographic projection of the world's countries,
+ * with the visited ones highlighted.
  *
- * It works outside React on purpose: the globe spins every frame, and setting ~180 `d`
- * attributes directly is much cheaper than re-rendering them through React. The React wrapper
- * (src/components/home/Globe.tsx) only creates it, forwards the selected country and destroys it.
+ * The projection itself (~180 country paths recomputed for every rotation, the costly part) runs in
+ * a Web Worker (`GlobeProjection`: globe-client.ts in the page, a fake in the tests); this class
+ * keeps the rotation, the pointer and the DOM. It asks for one frame at a time: while one is being
+ * computed, newer rotations replace each other and only the latest is asked for next, so a slow
+ * device skips frames instead of falling behind. It works outside React on purpose: the globe spins
+ * every frame, and setting the `d` attributes directly is much cheaper than re-rendering them through
+ * React. The React wrapper (src/components/home/Globe.tsx) only creates it, forwards the selected
+ * country and destroys it.
  *
  * Interaction: it spins on its own (unless the visitor prefers reduced motion), stops while a
  * country is hovered, follows the pointer when dragged, and turns to a country on `focus()`.
  */
-import { geoCentroid, geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
-import type { Feature, GeoJsonProperties, Geometry } from "geojson";
-import { feature } from "topojson-client";
-import type { GeometryCollection, Topology } from "topojson-specification";
+import { type Rotation, dragRotation, easeInOutCubic, interpolateRotation, spin } from "./math";
+import { GLOBE_SIZE, INITIAL_ROTATION, RADIUS, type GlobeFrame } from "./projector";
 
-import {
-  type Rotation,
-  dragRotation,
-  easeInOutCubic,
-  focusRotation,
-  interpolateRotation,
-  spin,
-} from "./math";
+export { GLOBE_SIZE } from "./projector";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-
-/** The SVG's viewBox is SIZE × SIZE; the globe's radius leaves a small margin. */
-export const GLOBE_SIZE = 500;
-const RADIUS = 236;
-const INITIAL_ROTATION: Rotation = [-20, -30, 0];
 const FOCUS_DURATION_MS = 900;
 /** Pointer travel (SVG units) below which a press counts as a click, not a drag. */
 const CLICK_SLOP = 3;
+
+/** Where the paths come from: the globe's Web Worker (globe-api.ts), every answer a promise. */
+export interface GlobeProjection {
+  frame(rotation: Rotation): Promise<GlobeFrame>;
+  focus(id: string): Promise<Rotation | null>;
+}
 
 export interface GlobeCountry {
   /** ISO 3166-1 numeric code, as used by the world-atlas TopoJSON ("724" = Spain). */
@@ -47,19 +44,16 @@ export interface GlobeHover {
 
 export interface GlobeRendererOptions {
   svg: SVGSVGElement;
-  /** world-atlas `countries-110m.json`. */
-  world: Topology<{ countries: GeometryCollection }>;
+  projection: GlobeProjection;
+  /** Every country of the map, in the projection's drawing order. */
+  ids: readonly string[];
+  /** The visited ones. */
   countries: readonly GlobeCountry[];
   reducedMotion: boolean;
   onSelect: (id: string) => void;
   onHover: (hover: GlobeHover | null) => void;
-}
-
-type CountryFeature = Feature<Geometry, GeoJsonProperties>;
-
-interface Shape {
-  element: SVGPathElement;
-  feature: CountryFeature;
+  /** Called once the first frame is drawn. */
+  onReady?: () => void;
 }
 
 interface DragState {
@@ -70,18 +64,17 @@ interface DragState {
 }
 
 export class GlobeRenderer {
-  private readonly projection = geoOrthographic()
-    .scale(RADIUS)
-    .translate([GLOBE_SIZE / 2, GLOBE_SIZE / 2])
-    .clipAngle(90)
-    .rotate(INITIAL_ROTATION);
-  private readonly path = geoPath(this.projection);
-  private readonly graticuleShape = geoGraticule10();
   private readonly graticule: SVGPathElement;
-  private readonly shapes: Shape[] = [];
-  private readonly visited = new Map<string, Shape>();
+  private readonly paths: SVGPathElement[] = [];
+  private readonly visited = new Map<string, SVGPathElement>();
   private readonly disposers: Array<() => void> = [];
 
+  private rotation: Rotation = INITIAL_ROTATION;
+  /** The rotation to ask for once the frame being computed arrives (null: none newer). */
+  private wanted: Rotation | null = null;
+  private computing = false;
+  private drawn = false;
+  private destroyed = false;
   private frame = 0;
   private hovering = false;
   private onScreen = true;
@@ -90,7 +83,7 @@ export class GlobeRenderer {
   private suppressClick = false;
 
   constructor(private readonly options: GlobeRendererOptions) {
-    const { svg, world, countries } = options;
+    const { svg, ids, countries } = options;
     const kinds = new Map(countries.map((country) => [country.id, country.kind]));
 
     svg.replaceChildren();
@@ -99,17 +92,14 @@ export class GlobeRenderer {
     svg.append(this.graticule);
 
     const land = this.create("g", {});
-    const collection = feature(world, world.objects.countries);
-    for (const country of collection.features) {
-      const id = String(country.id ?? "");
+    for (const id of ids) {
       const kind = kinds.get(id);
       const element = this.create("path", {
         class: kind ? `visited${kind === "trip" ? " trip" : ""}` : "land",
       });
-      const shape = { element, feature: country };
-      this.shapes.push(shape);
+      this.paths.push(element);
       if (kind) {
-        this.visited.set(id, shape);
+        this.visited.set(id, element);
         this.bindCountry(element, id);
       }
       land.append(element);
@@ -118,23 +108,21 @@ export class GlobeRenderer {
 
     this.listen(svg, "pointerdown", this.handlePointerDown);
     this.observeVisibility();
-    this.render();
+    this.setRotation(this.rotation);
     if (!options.reducedMotion) this.startSpinning();
   }
 
   /** Highlights one visited country (or none). */
   mark(id: string | null): void {
-    for (const [countryId, shape] of this.visited) {
-      shape.element.classList.toggle("on", countryId === id);
-    }
+    for (const [countryId, element] of this.visited) element.classList.toggle("on", countryId === id);
   }
 
   /** Turns the globe so the country faces the viewer. */
-  focus(id: string): void {
-    const shape = this.visited.get(id);
-    if (!shape) return;
-    const target = focusRotation(geoCentroid(shape.feature));
-    const from = this.projection.rotate() as Rotation;
+  async focus(id: string): Promise<void> {
+    if (!this.visited.has(id)) return;
+    const target = await this.options.projection.focus(id);
+    if (!target || this.destroyed) return;
+    const from = this.rotation;
 
     if (this.options.reducedMotion) {
       this.setRotation(target);
@@ -144,6 +132,7 @@ export class GlobeRenderer {
     this.focusing = true;
     const startedAt = performance.now();
     const step = (now: number) => {
+      if (this.destroyed) return;
       const t = Math.min(1, (now - startedAt) / FOCUS_DURATION_MS);
       this.setRotation(interpolateRotation(from, target, easeInOutCubic(t)));
       if (t < 1) requestAnimationFrame(step);
@@ -154,6 +143,7 @@ export class GlobeRenderer {
 
   /** Stops every animation and listener and empties the SVG. */
   destroy(): void {
+    this.destroyed = true;
     cancelAnimationFrame(this.frame);
     this.frame = 0;
     for (const dispose of this.disposers.splice(0)) dispose();
@@ -161,23 +151,37 @@ export class GlobeRenderer {
     this.options.svg.replaceChildren();
   }
 
-  private render(): void {
-    this.graticule.setAttribute("d", this.path(this.graticuleShape) ?? "");
-    for (const { element, feature: country } of this.shapes) {
-      element.setAttribute("d", this.path(country) ?? "");
-    }
+  /** Turns the globe: its paths are asked for now, or after the frame being computed. */
+  private setRotation(rotation: Rotation): void {
+    this.rotation = rotation;
+    if (this.computing) this.wanted = rotation;
+    else void this.draw(rotation);
   }
 
-  private setRotation(rotation: Rotation): void {
-    this.projection.rotate(rotation);
-    this.render();
+  private async draw(rotation: Rotation): Promise<void> {
+    this.computing = true;
+    try {
+      const frame = await this.options.projection.frame(rotation);
+      if (this.destroyed) return;
+      this.graticule.setAttribute("d", frame.graticule);
+      frame.countries.forEach((d, i) => this.paths[i]?.setAttribute("d", d));
+      if (!this.drawn) {
+        this.drawn = true;
+        this.options.onReady?.();
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      this.computing = false;
+    }
+    const next = this.wanted;
+    this.wanted = null;
+    if (next && !this.destroyed) void this.draw(next);
   }
 
   private startSpinning(): void {
     const tick = () => {
-      if (!this.hovering && !this.drag && !this.focusing) {
-        this.setRotation(spin(this.projection.rotate() as Rotation));
-      }
+      if (!this.hovering && !this.drag && !this.focusing) this.setRotation(spin(this.rotation));
       this.frame = this.onScreen ? requestAnimationFrame(tick) : 0;
     };
     this.frame = requestAnimationFrame(tick);
@@ -213,12 +217,7 @@ export class GlobeRenderer {
 
   private readonly handlePointerDown = (event: PointerEvent) => {
     if (event.button !== 0) return;
-    this.drag = {
-      clientX: event.clientX,
-      clientY: event.clientY,
-      start: this.projection.rotate() as Rotation,
-      moved: false,
-    };
+    this.drag = { clientX: event.clientX, clientY: event.clientY, start: this.rotation, moved: false };
     window.addEventListener("pointermove", this.handlePointerMove);
     window.addEventListener("pointerup", this.handlePointerUp);
     window.addEventListener("pointercancel", this.handlePointerUp);

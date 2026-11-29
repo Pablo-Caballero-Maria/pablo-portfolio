@@ -1,9 +1,8 @@
 /**
- * The world map the globe draws (public/countries-110m.json, world-atlas's TopoJSON), loaded with
- * TanStack Query: downloaded once, when the globe first shows, together with the code that draws
- * it, and checked with zod before d3 trusts it.
+ * The world map the globe draws (public/countries-110m.json, world-atlas's TopoJSON): downloaded
+ * by the globe's Web Worker (globe-api.ts) when the globe first shows, and checked with zod before
+ * d3 trusts it.
  */
-import { queryOptions } from "@tanstack/react-query";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import { z } from "@/lib/zod";
 
@@ -33,15 +32,3 @@ export async function fetchWorldMap(fetchFn: typeof fetch = fetch): Promise<Worl
   // The schema checks the parts the renderer reads; topojson's own types describe the rest.
   return worldMapSchema.parse(await response.json()) as unknown as WorldMap;
 }
-
-/** The map and the renderer's code (d3-geo, topojson), fetched in parallel; never stale. */
-export const globeQuery = queryOptions({
-  queryKey: ["globe"],
-  queryFn: async () => {
-    const [{ GlobeRenderer }, world] = await Promise.all([import("./globe-renderer"), fetchWorldMap()]);
-    return { GlobeRenderer, world };
-  },
-  staleTime: Infinity,
-  gcTime: Infinity,
-  retry: 1,
-});

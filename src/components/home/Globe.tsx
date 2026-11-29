@@ -8,8 +8,9 @@ import * as m from "motion/react-m";
 
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { Country } from "@/content/types";
+import { globeWorker } from "@/lib/globe/globe-client";
+import { globeQuery } from "@/lib/globe/globe-query";
 import type { GlobeHover, GlobeRenderer } from "@/lib/globe/globe-renderer";
-import { globeQuery } from "@/lib/globe/world-map";
 import { fade } from "@/lib/motion";
 
 export interface GlobeHandle {
@@ -33,9 +34,10 @@ interface Tooltip {
 const TOOLTIP_WIDTH = 256;
 
 /**
- * The spinning globe. d3-geo, topojson and the world map (public/countries-110m.json) are only
- * downloaded once this component mounts (globeQuery, TanStack Query), so they never weigh on the
- * first load of the page. If they can't load, the list of countries next to it still works.
+ * The spinning globe. Its Web Worker (which downloads the world map, public/countries-110m.json, and
+ * projects it with d3-geo off the page's main thread) and the code that draws it only load once this
+ * component mounts (globeQuery, TanStack Query), so they never weigh on the first load of the page.
+ * If they can't load, the list of countries next to it still works.
  */
 export function Globe({ countries, activeId, onSelect, ref }: GlobeProps) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -71,16 +73,17 @@ export function Globe({ countries, activeId, onSelect, ref }: GlobeProps) {
       setTooltip({ country, x, y: hover.clientY - box.top + 14 });
     }
 
-    const { GlobeRenderer, world } = globe.data;
+    const { GlobeRenderer, ids } = globe.data;
     rendererRef.current = new GlobeRenderer({
       svg,
-      world,
+      projection: globeWorker(),
+      ids,
       countries,
       reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       onSelect: (id) => onSelectRef.current(id),
       onHover: showTooltip,
+      onReady: () => setReady(true),
     });
-    setReady(true);
     return () => {
       rendererRef.current?.destroy();
       rendererRef.current = null;
@@ -92,7 +95,7 @@ export function Globe({ countries, activeId, onSelect, ref }: GlobeProps) {
     rendererRef.current?.mark(activeId);
   }, [activeId, ready]);
 
-  useImperativeHandle(ref, () => ({ focus: (id) => rendererRef.current?.focus(id) }), []);
+  useImperativeHandle(ref, () => ({ focus: (id) => void rendererRef.current?.focus(id) }), []);
 
   if (globe.isError) {
     return (
@@ -112,7 +115,7 @@ export function Globe({ countries, activeId, onSelect, ref }: GlobeProps) {
         aria-label={`Rotating globe highlighting the ${countries.length} countries Pablo has studied, worked or travelled in`}
         data-ready={ready || undefined}
       />
-      {/* Skeleton loader while d3-geo and the world map download. */}
+      {/* Skeleton loader until the worker has the world map and the first frame is drawn. */}
       {!ready && <Skeleton className="absolute inset-[4%] rounded-full" />}
       <AnimatePresence>
         {tooltip && (
