@@ -206,7 +206,7 @@ export const piano: Project = {
         },
         {
           kind: "paragraph",
-          text: "GitHub Actions runs the same suites on every push too, with coverage, a real MongoDB and the end-to-end tests, and CodeQL scans the Python, the TypeScript and the workflows; but the teacher's PCs don't rely on it, and test every commit themselves before installing it.",
+          text: "GitHub Actions runs the same suites on every push too, with coverage, a real MongoDB and the end-to-end tests, checks the Python with Ruff and ty (every signature annotated), and CodeQL scans the Python, the TypeScript and the workflows; but the teacher's PCs don't rely on it, and test every commit themselves before installing it.",
         },
       ],
     },
